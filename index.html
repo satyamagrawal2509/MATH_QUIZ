@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ODE Quest — Differential Equations Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c6ff7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,111,247,0.25);
+    --green: #34d399;
+    --green-bg: rgba(52,211,153,0.1);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.1);
+    --amber: #fbbf24;
+    --text: #f0f0f8;
+    --text2: #8888aa;
+    --text3: #555570;
+    --gold: #fbbf24;
+    --silver: #94a3b8;
+    --bronze: #c07843;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,111,247,0.18) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .screen.top-align { justify-content: flex-start; padding-top: 2rem; }
+
+  /* ── WELCOME SCREEN ── */
+  #screen-welcome { padding: 2rem; text-align: center; }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 2rem;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent2);
+    letter-spacing: 0.05em;
+  }
+  .logo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  h1.hero {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 60%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--text2); max-width: 480px;
+    margin: 0 auto 2.5rem; line-height: 1.7; font-weight: 300;
+  }
+  .welcome-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 10px; font-size: 15px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s; border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 6px 28px var(--accent-glow); }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--accent); background: var(--surface); }
+  .btn-outline {
+    background: transparent; color: var(--accent2);
+    border: 1px solid var(--accent); padding: 10px 22px; font-size: 14px;
+  }
+  .btn-outline:hover { background: var(--accent-glow); }
+
+  /* ── NAME SCREEN ── */
+  #screen-name { padding: 2rem; text-align: center; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 440px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .card h2 {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem;
+    font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .card p { color: var(--text2); font-size: 0.95rem; margin-bottom: 1.8rem; line-height: 1.6; }
+  .input-group { position: relative; margin-bottom: 1.5rem; }
+  .input-group input {
+    width: 100%; padding: 14px 18px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 12px; color: var(--text); font-size: 1rem;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .input-group input::placeholder { color: var(--text3); }
+
+  /* ── LEADERBOARD SCREEN ── */
+  #screen-leaderboard { padding: 2rem; width: 100%; max-width: 700px; margin: 0 auto; }
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 12px;
+  }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; }
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table th {
+    text-align: left; padding: 10px 16px; font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3); font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .lb-table tr:last-child td { border-bottom: none; }
+  .lb-table tr:hover td { background: var(--surface2); }
+  .lb-table tr.highlight td { background: rgba(124,111,247,0.08); }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    background: var(--surface2); color: var(--text2);
+  }
+  .rank-1 { background: rgba(251,191,36,0.15); color: var(--gold); }
+  .rank-2 { background: rgba(148,163,184,0.15); color: var(--silver); }
+  .rank-3 { background: rgba(192,120,67,0.15); color: var(--bronze); }
+  .pct-bar-wrap { background: var(--surface2); border-radius: 100px; height: 6px; width: 100px; overflow: hidden; }
+  .pct-bar { height: 100%; border-radius: 100px; background: var(--accent); transition: width 0.6s ease; }
+  .empty-lb { text-align: center; padding: 4rem 2rem; color: var(--text3); }
+  .empty-lb .big { font-size: 3rem; margin-bottom: 1rem; }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { padding: 1.5rem; width: 100%; max-width: 780px; margin: 0 auto; }
+  .quiz-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;
+  }
+  .player-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 100px; padding: 6px 14px; font-size: 13px;
+  }
+  .player-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .quiz-stats-bar {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  }
+  .stat-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 100px; padding: 5px 12px; font-size: 12px;
+    font-family: 'DM Mono', monospace; color: var(--text2);
+  }
+  .stat-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .progress-track { background: var(--surface2); border-radius: 100px; height: 3px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 100px; transition: width 0.4s ease; }
+
+  /* Timer */
+  .timer-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring .timer-val {
+    position: absolute; font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500; color: var(--text2);
+  }
+  .timer-ring.urgent .timer-val { color: var(--red); }
+  .timer-ring.urgent circle.track2 { stroke: var(--red) !important; }
+
+  /* Q Card */
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 2rem; margin-bottom: 1.2rem;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .topic-pill {
+    background: var(--accent-glow); color: var(--accent2);
+    border: 1px solid rgba(124,111,247,0.3); border-radius: 100px;
+    padding: 3px 12px; font-size: 11px; font-weight: 500; letter-spacing: 0.03em;
+  }
+  .q-number { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .q-text { font-size: 1.05rem; line-height: 1.7; color: var(--text); margin-bottom: 1.5rem; }
+
+  /* Options */
+  .options-grid { display: grid; gap: 10px; }
+  .opt-btn {
+    display: flex; align-items: flex-start; gap: 12px;
+    width: 100%; text-align: left; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif; color: var(--text);
+    font-size: 14px; line-height: 1.6;
+  }
+  .opt-btn:hover:not([disabled]) { border-color: var(--accent); background: rgba(124,111,247,0.06); }
+  .opt-btn:active:not([disabled]) { transform: scale(0.99); }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace;
+    background: var(--surface); border: 1px solid var(--border2); color: var(--text2);
+    transition: all 0.18s;
+  }
+  .opt-btn:hover:not([disabled]) .opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-bg); }
+  .opt-btn.correct .opt-letter { background: var(--green); border-color: var(--green); color: #fff; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-bg); }
+  .opt-btn.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+  .opt-btn.reveal { border-color: var(--green); background: var(--green-bg); }
+  .opt-btn.reveal .opt-letter { background: var(--green); border-color: var(--green); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  /* Feedback banner */
+  .feedback-banner {
+    display: none; border-radius: 10px; padding: 10px 16px;
+    font-size: 13px; margin-bottom: 12px; font-weight: 500;
+  }
+  .feedback-banner.show-c { display: flex; align-items: center; gap: 8px; background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+  .feedback-banner.show-w { display: flex; align-items: center; gap: 8px; background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+  .explanation-box {
+    display: none; background: var(--surface2); border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 12px 16px;
+    font-size: 13px; color: var(--text2); line-height: 1.7; margin-top: 12px;
+  }
+
+  /* Nav */
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+
+  /* ── RESULTS SCREEN ── */
+  #screen-results { padding: 2rem; width: 100%; max-width: 640px; margin: 0 auto; text-align: center; }
+  .results-hero { margin-bottom: 2.5rem; }
+  .result-score-ring {
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 3px solid var(--accent); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; margin: 0 auto 1.5rem;
+    background: radial-gradient(circle, rgba(124,111,247,0.12), transparent);
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+  .result-score-ring .big-num {
+    font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .result-score-ring .small-denom { font-size: 13px; color: var(--text3); }
+  .result-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .result-sub { color: var(--text2); font-size: 0.95rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 1.2rem 1rem; text-align: center;
+  }
+  .stat-card .val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent2); }
+  .stat-card .lbl { font-size: 11px; color: var(--text3); margin-top: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .results-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── REVIEW SCREEN ── */
+  #screen-review { padding: 2rem; width: 100%; max-width: 780px; margin: 0 auto; }
+  .review-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .review-item.correct-item { border-color: rgba(52,211,153,0.3); }
+  .review-item.wrong-item { border-color: rgba(248,113,113,0.3); }
+  .review-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 0.8rem; }
+  .status-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .status-icon.c { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .status-icon.w { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .review-q { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 1rem; }
+  .review-opts { display: grid; gap: 6px; }
+  .review-opt { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+  .review-opt.r-correct { background: var(--green-bg); color: var(--green); }
+  .review-opt.r-wrong { background: var(--red-bg); color: var(--red); }
+  .review-opt.r-normal { color: var(--text3); }
+  .review-exp { margin-top: 10px; padding: 10px 14px; background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+  /* ── Misc ── */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; }
+  .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 4px 14px; font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  
+  @media (max-width: 500px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    h1.hero { font-size: 2.5rem; }
+    .q-text { font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ WELCOME ══════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="logo-badge"><span class="logo-dot"></span>ODE QUEST</div>
+  <h1 class="hero">Differential<br>Equations<br>Quiz</h1>
+  <p class="hero-sub">25 tricky conceptual questions covering exact equations, Clairaut, operator methods, Euler-Cauchy and more.</p>
+  <div class="chip-row">
+    <span class="chip">25 Questions</span>
+    <span class="chip">Timed</span>
+    <span class="chip">Leaderboard</span>
+    <span class="chip">Instant Feedback</span>
+  </div>
+  <div class="welcome-actions">
+    <button class="btn btn-primary" onclick="goTo('screen-name')">▶ Start Quiz</button>
+    <button class="btn btn-secondary" onclick="goTo('screen-leaderboard'); renderLeaderboard()">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- ══════════ NAME ══════════ -->
+<div id="screen-name" class="screen">
+  <div class="card">
+    <h2>👋 Hey there!</h2>
+    <p>What's your name? We'll track your score on the leaderboard so you can compete with others.</p>
+    <div class="input-group">
+      <input type="text" id="name-input" placeholder="Enter your name..." maxlength="24" autocomplete="off" onkeydown="if(event.key==='Enter')startQuiz()">
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="startQuiz()">Let's Go →</button>
+    <div style="margin-top:12px;text-align:center;">
+      <button class="btn-outline btn" onclick="goTo('screen-welcome')" style="font-size:13px;padding:8px 18px;">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ QUIZ ══════════ -->
+<div id="screen-quiz" class="screen top-align">
+  <div style="width:100%">
+    <div class="quiz-topbar">
+      <div class="player-tag">
+        <div class="player-avatar" id="quiz-avatar">?</div>
+        <span id="quiz-player-name" style="font-size:13px;font-weight:500;">Player</span>
+      </div>
+      <div class="quiz-stats-bar">
+        <div class="stat-chip"><span class="dot"></span><span id="q-counter">1/25</span></div>
+        <div class="stat-chip"><span class="dot" style="background:var(--green)"></span><span id="score-chip">0 pts</span></div>
+        <div class="timer-ring" id="timer-ring">
+          <svg width="40" height="40" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.5"/>
+            <circle class="track2" cx="20" cy="20" r="16" fill="none" stroke="#7c6ff7" stroke-width="2.5"
+              stroke-dasharray="100.5" stroke-dashoffset="0" id="timer-circle" stroke-linecap="round"/>
+          </svg>
+          <span class="timer-val" id="timer-val">30</span>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog" style="width:4%"></div>
+    </div>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div id="screen-results" class="screen">
+  <div style="width:100%">
+    <div class="results-hero">
+      <div class="result-score-ring">
+        <div class="big-num" id="res-score">0</div>
+        <div class="small-denom">/ 25</div>
+      </div>
+      <div class="result-title" id="res-title">Well done!</div>
+      <div class="result-sub" id="res-sub">Here's how you did</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="val" id="res-pct">0%</div><div class="lbl">Accuracy</div></div>
+      <div class="stat-card"><div class="val" id="res-time">0s</div><div class="lbl">Avg / Question</div></div>
+      <div class="stat-card"><div class="val" id="res-rank">#1</div><div class="lbl">Your Rank</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="results-actions">
+      <button class="btn btn-primary" onclick="goTo('screen-name')">↺ Reattempt</button>
+      <button class="btn btn-secondary" onclick="showReview()">📋 Review Answers</button>
+      <button class="btn btn-secondary" onclick="goTo('screen-leaderboard'); renderLeaderboard()">🏆 Leaderboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REVIEW ══════════ -->
+<div id="screen-review" class="screen top-align">
+  <div style="width:100%">
+    <div class="page-header">
+      <div class="page-title">📋 Review</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary" onclick="goTo('screen-results')" style="font-size:13px;padding:8px 18px;">← Back</button>
+        <button class="btn btn-secondary" onclick="goTo('screen-leaderboard'); renderLeaderboard()" style="font-size:13px;padding:8px 18px;">🏆 Board</button>
+      </div>
+    </div>
+    <div id="review-area"></div>
+  </div>
+</div>
+
+<!-- ══════════ LEADERBOARD ══════════ -->
+<div id="screen-leaderboard" class="screen top-align">
+  <div style="width:100%">
+    <div class="page-header">
+      <div class="page-title">🏆 Leaderboard</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary" onclick="goTo('screen-welcome')" style="font-size:13px;padding:8px 18px;">← Home</button>
+        <button class="btn btn-primary" onclick="goTo('screen-name')" style="font-size:13px;padding:8px 18px;">▶ Play</button>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:16px;overflow:hidden;">
+      <div id="lb-content"></div>
+    </div>
+    <p style="text-align:center;font-size:12px;color:var(--text3);margin-top:1rem;">Scores are saved locally on this device.</p>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════
+   DATA
+═══════════════════════════════ */
+const QUESTIONS = [
+  { topic:"Exact Equations", q:"Which condition is both necessary and sufficient for M dx + N dy = 0 to be an exact differential equation?", opts:["M and N are continuous","∂M/∂y = ∂N/∂x","∂M/∂x = ∂N/∂y","M/N is a function of x only"], ans:1, exp:"Exactness requires ∂M/∂y = ∂N/∂x. This is the necessary and sufficient condition when M, N have continuous first partial derivatives on a simply connected region." },
+  { topic:"Integrating Factor", q:"If (∂M/∂y − ∂N/∂x)/N is a function of x alone, say f(x), then the integrating factor μ is:", opts:["e^(∫f(x)dx)","e^(−∫f(x)dx)","f(x) itself","1/N"], ans:0, exp:"When (∂M/∂y − ∂N/∂x)/N = f(x), multiply by μ = e^(∫f(x)dx) to make it exact. If it depends on y alone, use e^(−∫g(y)dy)." },
+  { topic:"Clairaut's Equation", q:"The Clairaut equation y = px + f(p), where p = dy/dx, has its general solution as:", opts:["A family of parabolas","A family of straight lines","A single curve","An exponential family"], ans:1, exp:"The general solution is y = cx + f(c) — a family of straight lines (one for each constant c). The singular solution is the envelope of these lines." },
+  { topic:"Clairaut's Equation", q:"The singular solution of a Clairaut equation y = px + f(p) is obtained by:", opts:["Setting p = 0","Eliminating p from y = px + f(p) and x + f′(p) = 0","Substituting a specific value of c","Differentiating once and setting y = 0"], ans:1, exp:"Differentiating gives [x + f′(p)] dp/dx = 0. Either dp/dx = 0 (general solution) or x + f′(p) = 0. Eliminating p between these gives the singular solution." },
+  { topic:"Higher Degree 1st Order", q:"For p² + 2p − 3 = 0 (p = dy/dx), how is this equation solved?", opts:["Finding the complementary function","Factoring into linear factors in p and solving each","Using variation of parameters","Applying undetermined coefficients"], ans:1, exp:"Factor: (p+3)(p−1) = 0 → p = −3 or p = 1. Each gives a separable ODE. The combined solution is (y+3x−c)(y−x−c) = 0." },
+  { topic:"Linear Independence", q:"Two solutions y₁ and y₂ of a 2nd order homogeneous linear ODE are linearly independent if and only if their Wronskian W(y₁,y₂) is:", opts:["Zero at some point","Zero everywhere","Non-zero at some (hence every) point in the interval","Always equal to 1"], ans:2, exp:"By Abel's theorem, if W ≠ 0 at even one point, it is non-zero everywhere. W = 0 everywhere implies linear dependence." },
+  { topic:"Abel's Theorem", q:"For y″ + P(x)y′ + Q(x)y = 0, Abel's theorem states the Wronskian W(x) satisfies:", opts:["W = constant","W = Ce^(∫P dx)","W = Ce^(−∫P dx)","W = C·x"], ans:2, exp:"Abel's identity: W(x) = W(x₀)·e^(−∫P(x)dx). W is either identically zero or never zero — one non-zero value guarantees linear independence throughout." },
+  { topic:"Constant Coefficients", q:"The auxiliary equation of y″ − 2y′ + y = 0 has a repeated root m = 1. The general solution is:", opts:["y = (c₁ + c₂x)eˣ","y = c₁eˣ + c₂e⁻ˣ","y = eˣ(c₁cos x + c₂sin x)","y = c₁eˣ + c₂xe⁻ˣ"], ans:0, exp:"A repeated root m = 1 gives y = (c₁ + c₂x)e^(mx). The x factor is introduced to maintain linear independence." },
+  { topic:"Differential Operator", q:"The operator 1/D applied to a constant k gives:", opts:["0","k/D","kx","k"], ans:2, exp:"1/D is the inverse of d/dx, i.e., integration. So (1/D)·k = ∫k dx = kx (the constant absorbed into the complementary function)." },
+  { topic:"Operator Method", q:"For (D²+a²)y = sin(ax), the standard operator formula fails (resonance). The correct particular integral is:", opts:["sin(ax)/a²","x·cos(ax)/2a","−x·cos(ax)/2a","cos(ax)/a"], ans:2, exp:"Resonance: f(D²) with D²=−a² gives zero. The correct PI is −x·cos(ax)/2a. This is analogous to multiplying by x for repeated roots." },
+  { topic:"Operator Method", q:"For 1/f(D)·e^(sx) where f(s) ≠ 0, the result by the exponential shift theorem is:", opts:["e^(sx)/f(s)","e^(sx)·f(s)","x·e^(sx)/f(s)","e^(sx)/f′(s)"], ans:0, exp:"Exponential shift: 1/f(D)·e^(sx) = e^(sx)/f(s) provided f(s) ≠ 0. If f(s) = 0 (resonance), differentiate the denominator and multiply by x." },
+  { topic:"Variation of Parameters", q:"In variation of parameters for y″ + P(x)y′ + Q(x)y = R(x), the formula for u₂ (the coefficient of y₂) is:", opts:["∫(y₁R/W)dx","−∫(y₁R/W)dx","∫(y₂R/W)dx","−∫(y₂R/W)dx"], ans:0, exp:"u₁ = −∫(y₂R/W)dx and u₂ = ∫(y₁R/W)dx. W = y₁y₂′ − y₂y₁′ is the Wronskian. Swapping y₁ and y₂ is a common exam error." },
+  { topic:"Variation of Parameters", q:"Why is variation of parameters preferred over the operator method for y″ + y = sec(x)?", opts:["Operator method only works for non-constant coefficients","sec(x) is not of the standard forms (eˢˣ, sin, cos, xⁿ) handled by operator shortcuts","Variation of parameters is always faster","The operator method requires integer coefficients"], ans:1, exp:"Operator shortcuts apply to eˢˣ, sin(ax), cos(ax), xⁿ, and products. sec(x) generates infinitely many distinct terms when differentiated, so it is excluded. Variation of parameters works for any R(x)." },
+  { topic:"Undetermined Coefficients", q:"For y″ − 3y′ + 2y = e²ˣ, what is the correct assumed form for the particular integral?", opts:["Ae²ˣ","Axe²ˣ","Ax²e²ˣ","A + Be²ˣ"], ans:1, exp:"Characteristic roots are m = 1 and m = 2. Since e²ˣ corresponds to m = 2, which IS a root, the standard guess Ae²ˣ fails (gives 0). Multiply by x: yₚ = Axe²ˣ." },
+  { topic:"Undetermined Coefficients", q:"The method of undetermined coefficients is NOT applicable when R(x) is:", opts:["e³ˣ sin(2x)","x²e⁻ˣ","tan(x)","3x³ + 5"], ans:2, exp:"Undetermined coefficients needs finite derivative families. tan(x) produces sec²(x), then 2sec²(x)tan(x), and so on — an infinite chain. It is excluded." },
+  { topic:"Euler-Cauchy Equation", q:"The substitution that transforms x²y″ + xy′ + y = 0 into a constant-coefficient ODE is:", opts:["x = e^t (t = ln x)","x = sin t","y = x^m","x = t²"], ans:0, exp:"x = e^t converts xⁿ·(dⁿy/dxⁿ) into constant-coefficient operators in t. This is the standard substitution for all Euler-Cauchy equations." },
+  { topic:"Euler-Cauchy Equation", q:"For an Euler-Cauchy equation with equal auxiliary roots m = m₁, the general solution in x is:", opts:["y = (c₁ + c₂ ln x)x^(m₁)","y = (c₁ + c₂x)x^(m₁)","y = x^(m₁)(c₁cos(ln x) + c₂sin(ln x))","y = c₁x^(m₁) + c₂x^(−m₁)"], ans:0, exp:"After substituting x = e^t, equal roots give (c₁+c₂t)e^(m₁t). Converting back (t = ln x): y = (c₁ + c₂ ln x)x^(m₁). The ln x factor replaces the x factor of constant-coefficient case." },
+  { topic:"Simultaneous DEs", q:"For dx/dt = 2x + y, dy/dt = x + 2y, eliminating y via operators gives the equation in x as:", opts:["D²x − 4Dx + 3x = 0","D²x + 4Dx + 3x = 0","D²x − 4Dx + 4x = 0","Dx = 3x"], ans:0, exp:"(D−2)x = y → (D−2)y = x → (D−2)²x = x → D²x−4Dx+3x = 0. Auxiliary equation: (m−1)(m−3) = 0, so m = 1 or 3." },
+  { topic:"Constant Coefficients", q:"The auxiliary equation for y⁽⁴⁾ − y = 0 gives roots m = 1,−1,i,−i. The general solution is:", opts:["c₁eˣ + c₂e⁻ˣ + c₃cos x + c₄sin x","c₁eˣ + c₂e⁻ˣ + c₃e^(ix) + c₄e^(−ix)","(c₁+c₂x)eˣ + c₃cos x + c₄sin x","c₁eˣ + c₂xe⁻ˣ + c₃cos x + c₄sin x"], ans:0, exp:"Real distinct roots m=1,−1 give eˣ and e⁻ˣ. Complex conjugate roots ±i give cos x and sin x (Euler's formula, real-valued form)." },
+  { topic:"Exact Equations", q:"While solving M dx + N dy = 0 by exactness, after integrating M w.r.t. x to get F, why is a function g(y) (not a constant) added?", opts:["To make the equation first-order","Because the 'constant' of integration w.r.t. x can vary with y","To introduce the integrating factor","To satisfy the initial condition"], ans:1, exp:"When integrating w.r.t. x treating y as constant, the arbitrary 'constant' can be any function of y. We write g(y) to capture this, then determine it by matching ∂F/∂y = N." },
+  { topic:"Exponential Shift", q:"The exponential shift theorem states f(D)[e^(ax)·V(x)] = ?", opts:["e^(ax)·f(D+a)·V","e^(ax)·f(a)·V","e^(ax)·f(D−a)·V","f(a)·V"], ans:0, exp:"f(D)[e^(ax)V(x)] = e^(ax)f(D+a)V(x). The exponential shifts past the operator by replacing D with D+a. Essential for handling xⁿe^(ax) type forcing terms." },
+  { topic:"Superposition Principle", q:"The Principle of Superposition for Ly = 0 holds because:", opts:["y₁·y₂ is also a solution","L is a linear operator: L(c₁y₁+c₂y₂) = c₁Ly₁+c₂Ly₂ = 0","The equation is of second order","y₁ and y₂ have the same period"], ans:1, exp:"Linearity of L means L(c₁y₁+c₂y₂) = c₁·0 + c₂·0 = 0. This holds ONLY for the homogeneous equation. For Ly = R, it applies to particular solutions separately." },
+  { topic:"P-Discriminant", q:"The p-discriminant method finds the singular solution by eliminating p from:", opts:["F = 0 and ∂F/∂x = 0","F = 0 and ∂F/∂p = 0","F = 0 and ∂F/∂y = 0","F = 0 and F′ = 0"], ans:1, exp:"The singular solution (envelope) is found by eliminating p from F(x,y,p) = 0 and ∂F/∂p = 0 simultaneously. This is the p-discriminant method." },
+  { topic:"Reduction of Order", q:"If y₁ is a known solution of y″+P(x)y′+Q(x)y=0, the substitution y=v(x)y₁ reduces the order because:", opts:["v cancels out entirely","The terms containing v (without derivatives) cancel since y₁ satisfies the equation, leaving a 1st order ODE in w = v′","v″ is always zero","Q(x) vanishes after substitution"], ans:1, exp:"Substituting y=v·y₁: terms with v only cancel because y₁ satisfies the equation. What remains involves only v′ and v″. Setting w=v′ gives a first-order linear ODE in w." },
+  { topic:"General Solution", q:"The complete general solution of a non-homogeneous ODE Ly = R(x) is:", opts:["y = yₚ alone","y = yc + yₚ, where yc solves Ly=0 and yₚ is any particular solution","y = yc − yₚ","y = yc only when R(x) = 0"], ans:1, exp:"Always y = yc + yₚ. The complementary function yc (with n arbitrary constants) solves the homogeneous part; yₚ is any single solution of the full equation. Neither alone is the complete general solution." }
+];
+
+const TIME_PER_Q = 30;
+
+/* ═══════════════════════════════
+   STATE
+═══════════════════════════════ */
+let playerName = '';
+let current = 0;
+let answered = [];
+let timings = [];
+let score = 0;
+let timerInterval = null;
+let timeLeft = TIME_PER_Q;
+let qStartTime = 0;
+
+/* ═══════════════════════════════
+   NAV
+═══════════════════════════════ */
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ═══════════════════════════════
+   LEADERBOARD (localStorage)
+═══════════════════════════════ */
+function getBoard() {
+  try { return JSON.parse(localStorage.getItem('ode_lb') || '[]'); } catch(e) { return []; }
+}
+function saveBoard(board) {
+  localStorage.setItem('ode_lb', JSON.stringify(board));
+}
+function addEntry(name, sc, pct, avgTime) {
+  const board = getBoard();
+  board.push({ name, score: sc, pct, avgTime, date: new Date().toLocaleDateString() });
+  board.sort((a,b) => b.score - a.score || a.avgTime - b.avgTime);
+  saveBoard(board);
+  return board.findIndex(e => e.name === name && e.score === sc) + 1;
+}
+function renderLeaderboard(highlight) {
+  const board = getBoard();
+  const el = document.getElementById('lb-content');
+  if (!board.length) {
+    el.innerHTML = `<div class="empty-lb"><div class="big">🏆</div><div style="font-size:1rem;color:var(--text2);margin-bottom:0.5rem;">No scores yet</div><div style="font-size:13px;">Be the first to complete the quiz!</div></div>`;
+    return;
+  }
+  let rows = board.map((e,i) => {
+    const rankCls = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
+    const hl = (highlight && e.name===highlight && e.score===highlight.score) ? 'highlight' : '';
+    const barW = Math.round(e.pct);
+    return `<tr class="${hl}">
+      <td><span class="rank-badge ${rankCls}">${i+1}</span></td>
+      <td style="font-weight:500;color:var(--text)">${e.name}</td>
+      <td style="font-family:'DM Mono',monospace;color:var(--accent2)">${e.score}/25</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="pct-bar-wrap"><div class="pct-bar" style="width:${barW}%"></div></div>
+          <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--text2)">${e.pct}%</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace">${e.avgTime}s avg</td>
+      <td style="font-size:11px;color:var(--text3)">${e.date}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<table class="lb-table">
+    <thead><tr>
+      <th>Rank</th><th>Player</th><th>Score</th><th>Accuracy</th><th>Speed</th><th>Date</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+/* ═══════════════════════════════
+   QUIZ FLOW
+═══════════════════════════════ */
+function startQuiz() {
+  playerName = document.getElementById('name-input').value.trim();
+  if (!playerName) { document.getElementById('name-input').focus(); document.getElementById('name-input').style.borderColor='var(--red)'; return; }
+  document.getElementById('name-input').style.borderColor='';
+  current = 0; answered = new Array(QUESTIONS.length).fill(null);
+  timings = new Array(QUESTIONS.length).fill(0); score = 0;
+  document.getElementById('quiz-avatar').textContent = playerName[0].toUpperCase();
+  document.getElementById('quiz-player-name').textContent = playerName;
+  goTo('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearInterval(timerInterval);
+  timeLeft = TIME_PER_Q;
+  qStartTime = Date.now();
+  startTimer();
+
+  const q = QUESTIONS[current];
+  const userAns = answered[current];
+  const isAns = userAns !== null;
+  const pct = Math.round(((current+1)/QUESTIONS.length)*100);
+
+  document.getElementById('q-counter').textContent = `${current+1}/${QUESTIONS.length}`;
+  document.getElementById('score-chip').textContent = `${score} pts`;
+  document.getElementById('prog').style.width = pct + '%';
+
+  let feedback = '';
+  if (isAns) {
+    if (userAns === q.ans) feedback = `<div class="feedback-banner show-c">✓ Correct! +1 point</div>`;
+    else feedback = `<div class="feedback-banner show-w">✗ Wrong — correct answer is ${String.fromCharCode(65+q.ans)}</div>`;
+  }
+
+  let opts = q.opts.map((o,i) => {
+    let cls = 'opt-btn';
+    let letter = String.fromCharCode(65+i);
+    if (isAns) {
+      if (i === q.ans) { cls += ' correct'; letter = '✓'; }
+      else if (i === userAns) { cls += ' wrong'; letter = '✗'; }
+    }
+    return `<button class="${cls}" onclick="choose(${i})" ${isAns?'disabled':''}><span class="opt-letter">${letter}</span><span>${o}</span></button>`;
+  }).join('');
+
+  let exp = isAns ? `<div class="explanation-box" style="display:block"><strong style="color:var(--accent2)">Explanation:</strong> ${q.exp}</div>` : '';
+
+  let nav = `<div class="quiz-nav">
+    <button class="btn btn-secondary" onclick="navigate(-1)" ${current===0?'disabled style="opacity:0.3"':''} style="font-size:13px;padding:8px 18px;">← Prev</button>
+    <span style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace">${current+1} of ${QUESTIONS.length}</span>
+    ${current < QUESTIONS.length-1
+      ? `<button class="btn btn-primary" onclick="navigate(1)" style="font-size:13px;padding:8px 18px;">Next →</button>`
+      : `<button class="btn btn-primary" onclick="finishQuiz()" style="font-size:13px;padding:8px 18px;">Finish ✓</button>`}
+  </div>`;
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="topic-pill">${q.topic}</span>
+        <span class="q-number">Q${current+1}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      ${feedback}
+      <div class="options-grid">${opts}</div>
+      ${exp}
+    </div>
+    ${nav}`;
+}
+
+function startTimer() {
+  const circ = document.getElementById('timer-circle');
+  const val = document.getElementById('timer-val');
+  const ring = document.getElementById('timer-ring');
+  const total = 100.5;
+  const update = () => {
+    const elapsed = (Date.now() - qStartTime) / 1000;
+    const rem = Math.max(0, TIME_PER_Q - elapsed);
+    timeLeft = rem;
+    val.textContent = Math.ceil(rem);
+    circ.style.strokeDashoffset = total - (total * rem / TIME_PER_Q);
+    if (rem <= 8) { ring.classList.add('urgent'); circ.style.stroke='var(--red)'; }
+    else { ring.classList.remove('urgent'); circ.style.stroke='#7c6ff7'; }
+    if (rem <= 0) { clearInterval(timerInterval); autoSkip(); }
+  };
+  update();
+  timerInterval = setInterval(update, 200);
+}
+
+function autoSkip() {
+  if (answered[current] === null) {
+    answered[current] = -1;
+    timings[current] = TIME_PER_Q;
+    renderQuestion();
+  }
+}
+
+function choose(i) {
+  if (answered[current] !== null) return;
+  clearInterval(timerInterval);
+  const elapsed = (Date.now() - qStartTime) / 1000;
+  timings[current] = Math.round(elapsed * 10) / 10;
+  answered[current] = i;
+  if (i === QUESTIONS[current].ans) score++;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  clearInterval(timerInterval);
+  current = Math.max(0, Math.min(QUESTIONS.length-1, current+dir));
+  renderQuestion();
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+  const pct = Math.round((score/QUESTIONS.length)*100);
+  const validTimings = timings.filter(t => t > 0);
+  const avgTime = validTimings.length ? Math.round(validTimings.reduce((a,b)=>a+b,0)/validTimings.length*10)/10 : 0;
+  const rank = addEntry(playerName, score, pct, avgTime);
+
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-time').textContent = avgTime + 's';
+  document.getElementById('res-rank').textContent = '#' + rank;
+
+  let title = pct>=90?'Outstanding! 🔥':pct>=75?'Well done! 🎉':pct>=60?'Good effort! 👍':pct>=40?'Keep practising 📚':'More revision needed 💪';
+  let sub = pct>=90?'You nailed it — full marks are yours to claim.':pct>=75?'Solid performance! Review the ones you missed.':pct>=60?'You know the basics — strengthen the weaker areas.':'Go through the explanations carefully and try again.';
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+
+  goTo('screen-results');
+}
+
+function showReview() {
+  let html = '';
+  QUESTIONS.forEach((q,i) => {
+    const ua = answered[i];
+    const correct = ua === q.ans;
+    const cls = ua === null ? '' : correct ? 'correct-item' : 'wrong-item';
+    let opts = q.opts.map((o,j) => {
+      let c = 'r-normal';
+      if (j === q.ans) c = 'r-correct';
+      else if (j === ua) c = 'r-wrong';
+      return `<div class="review-opt ${c}"><span style="font-family:'DM Mono',monospace;font-size:11px;min-width:16px">${String.fromCharCode(65+j)}</span><span>${o}</span></div>`;
+    }).join('');
+    const statusIcon = ua === null ? `<span class="status-icon w">—</span>` : correct ? `<span class="status-icon c">✓</span>` : `<span class="status-icon w">✗</span>`;
+    html += `<div class="review-item ${cls}">
+      <div class="review-meta">${statusIcon}<span class="topic-pill">${q.topic}</span><span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">Q${i+1} · ${timings[i]||0}s</span></div>
+      <div class="review-q">${q.q}</div>
+      <div class="review-opts">${opts}</div>
+      <div class="review-exp"><strong style="color:var(--accent2)">Explanation:</strong> ${q.exp}</div>
+    </div>`;
+  });
+  document.getElementById('review-area').innerHTML = html;
+  goTo('screen-review');
+}
+</script>
+</body>
+</html>
